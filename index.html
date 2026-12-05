@@ -1,0 +1,764 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Voltbay — electronics store</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --paper: #f6f7f9; --surface: #ffffff; --ink: #1f2933; --muted: #67727e; --line: #e2e6eb;
+  --field: #ffffff; --field-line: #cdd4dc;
+  --board: #3e5c7a; --board-deep: #2f4a64; --trace: #4f6f8f; --pad: #e9eef4; --on-board: #1f2933;
+  --chip-tile: #eef1f5; --signal: #3e5c7a; --danger: #a94438; --danger-bg: #fbeeec; --ok-bg: #edf3ef;
+  --star: #c0922f; --star-off: #dde2e8;
+  --display: 'IBM Plex Sans', 'Segoe UI', system-ui, sans-serif;
+  --body: 'IBM Plex Sans', 'Segoe UI', system-ui, sans-serif;
+  color-scheme: light;
+}
+:root { box-sizing: border-box; padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+html { scroll-padding-top: calc(env(safe-area-inset-top, 0px) + 90px); -webkit-text-size-adjust: 100%; }
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; font: 16px/1.5 var(--body); color: var(--ink); background: var(--paper); }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--surface); }
+h1, h2, h3 { font-family: var(--display); line-height: 1.15; margin: 0 0 .5em; }
+h1 { font-size: 2rem; } h2 { font-size: 1.25rem; }
+a { color: var(--signal); }
+img { max-width: 100%; }
+:focus-visible { outline: 2px solid var(--board); outline-offset: 2px; }
+.muted { color: var(--muted); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Header */
+.header { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 9; background: var(--surface); border-bottom: 1px solid var(--line); }
+.header-inner { max-width: 1240px; margin: 0 auto; padding: 14px 20px; display: flex; align-items: center; gap: 22px; }
+.logo { font: 700 1.5rem var(--display); color: var(--ink); text-decoration: none; display: flex; align-items: center; gap: 8px; letter-spacing: -0.01em; }
+.logo-mark { display: grid; place-items: center; width: 32px; height: 32px; background: var(--pad); border-radius: 8px; font-size: 1rem; }
+.search { flex: 1; display: flex; min-width: 0; }
+.search input { flex: 1; min-width: 0; font: inherit; padding: 10px 14px; border: 1px solid var(--field-line); border-right: 0; border-radius: 6px 0 0 6px; background: var(--field); color: var(--ink); }
+.search button { font: 600 1rem var(--display); padding: 0 18px; background: var(--board); color: #fff; border: 0; border-radius: 0 6px 6px 0; cursor: pointer; }
+.nav { display: flex; align-items: center; gap: 18px; white-space: nowrap; }
+.nav a { color: var(--on-board); text-decoration: none; font-weight: 500; }
+.nav a:hover { text-decoration: underline; }
+.account { display: flex; align-items: center; gap: 14px; color: var(--muted); font-size: .95rem; }
+.account img { width: 28px; height: 28px; border-radius: 50%; }
+.cart-count { display: inline-grid; place-items: center; min-width: 24px; height: 24px; padding: 0 6px; margin-left: 4px; border-radius: 12px; background: var(--board); color: #fff; font: 600 .8rem var(--display); }
+
+.page { max-width: 1240px; margin: 0 auto; padding: 28px 20px 60px; }
+.footer { text-align: center; color: var(--muted); font-size: .875rem; padding: 24px 20px; border-top: 1px solid var(--line); }
+
+/* Buttons */
+.btn { display: inline-block; font: 600 1rem var(--display); padding: 11px 22px; background: var(--board); color: #fff; border: 0; border-radius: 4px; cursor: pointer; text-decoration: none; text-align: center; }
+.btn:hover { background: var(--board-deep); }
+.btn:disabled { background: #8d9a93; cursor: not-allowed; }
+.btn-small { padding: 7px 10px; font-size: .85rem; white-space: nowrap; }
+.btn-wide { width: 100%; }
+.btn-ghost { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 2px var(--board); }
+.btn-ghost:hover { background: var(--board); color: #fff; }
+.link-btn { background: none; border: 0; padding: 0; font: inherit; color: var(--signal); cursor: pointer; text-decoration: underline; }
+
+/* Categories */
+.categories { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
+.chip { font: 500 .95rem var(--display); padding: 6px 14px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 999px; cursor: pointer; }
+.chip[aria-pressed="true"] { background: var(--board); border-color: var(--board); color: #fff; }
+
+/* Catalog */
+.catalog { display: grid; grid-template-columns: 220px 1fr; gap: 32px; align-items: start; }
+.filters { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 96px); }
+.filters summary { font: 600 1.05rem var(--display); cursor: pointer; padding: 10px 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
+@media (min-width: 861px) { .filters summary { display: none; } }
+.filters fieldset { border: 0; padding: 0; margin: 0 0 22px; min-width: 0; }
+.filters legend { font-weight: 600; margin-bottom: 8px; }
+.check { display: flex; align-items: center; gap: 8px; padding: 3px 0; cursor: pointer; }
+.check input { accent-color: var(--board); width: 16px; height: 16px; }
+input[type=range] { width: 100%; accent-color: var(--board); }
+.range-value { margin: 4px 0 0; font-family: var(--display); }
+.results-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; gap: 12px; flex-wrap: wrap; }
+.results-bar p { margin: 0; color: var(--muted); }
+.sort { display: flex; align-items: center; gap: 8px; }
+select, .field { font: inherit; padding: 8px 10px; border: 1px solid var(--field-line); border-radius: 4px; background: var(--field); color: var(--ink); }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 20px; }
+
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; display: flex; flex-direction: column; }
+.board-tile { position: relative; display: grid; place-items: center; text-decoration: none; background: var(--chip-tile); }
+.card .board-tile { aspect-ratio: 4 / 3; }
+.chip-face { font-size: 4.5rem; line-height: 1; }
+.card-cat { position: absolute; left: 10px; bottom: 10px; font: 500 .75rem var(--display); color: var(--muted); background: var(--surface); border: 1px solid var(--line); padding: 1px 8px; border-radius: 999px; }
+.card-body { padding: 14px 16px 16px; display: flex; flex-direction: column; flex: 1; }
+.card-brand { margin: 0; color: var(--muted); font-size: .85rem; }
+.card-name { font-size: 1.05rem; margin: 2px 0 6px; }
+.card-name a { color: var(--ink); text-decoration: none; }
+.card-name a:hover { text-decoration: underline; }
+.card-foot { margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-top: 8px; }
+.price { font: 700 1.15rem var(--display); }
+.stars { margin: 0; color: var(--star); font-size: .95rem; display: flex; gap: 6px; align-items: center; }
+.stars-off { color: var(--star-off); }
+.stars-text { color: var(--muted); font-size: .85rem; }
+
+/* Product detail */
+.back { display: inline-block; margin-bottom: 18px; }
+.detail { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: start; }
+.detail .board-tile { aspect-ratio: 1; border-radius: 10px; }
+.detail .chip-face { font-size: clamp(6rem, 16vw, 11rem); }
+.detail-info h1 { font-size: clamp(1.8rem, 4vw, 2.4rem); }
+.detail-price { font: 700 2rem var(--display); margin: 12px 0; }
+.specs { list-style: none; padding: 0; margin: 0 0 20px; border-top: 1px solid var(--line); }
+.specs li { padding: 8px 0 8px 22px; border-bottom: 1px solid var(--line); position: relative; }
+.specs li::before { content: ""; position: absolute; left: 4px; top: 50%; width: 6px; height: 6px; margin-top: -3px; border-radius: 50%; background: var(--trace); }
+.stock { font-weight: 600; color: var(--trace); }
+.stock-out { color: var(--danger); }
+.buy-row { display: flex; align-items: end; gap: 12px; }
+.qty { display: flex; flex-direction: column; gap: 4px; font-size: .9rem; }
+.qty input { width: 76px; }
+.notice { margin-top: 14px; padding: 10px 14px; background: var(--ok-bg); border-left: 4px solid var(--trace); border-radius: 4px; }
+
+/* Cart, checkout */
+.cart, .checkout { display: grid; grid-template-columns: 1fr 340px; gap: 36px; align-items: start; }
+.cart-list { list-style: none; padding: 0; margin: 0; }
+.cart-item { display: grid; grid-template-columns: 64px 1fr auto auto auto; gap: 16px; align-items: center; padding: 16px 0; border-bottom: 1px solid var(--line); }
+.cart-thumb { font-size: 2rem; width: 64px; height: 64px; display: grid; place-items: center; background: var(--chip-tile); border: 2px solid var(--board); border-radius: 8px; }
+.cart-item-info a { color: var(--ink); font-weight: 600; text-decoration: none; }
+.cart-item-info p { margin: 2px 0 0; font-size: .9rem; }
+.cart-line { font: 700 1.05rem var(--display); min-width: 90px; text-align: right; }
+.summary { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 20px; position: sticky; top: calc(env(safe-area-inset-top, 0px) + 96px); }
+.summary dl { display: grid; grid-template-columns: 1fr auto; gap: 8px; margin: 0 0 16px; }
+.summary dd { margin: 0; text-align: right; }
+.summary .total { font: 700 1.2rem var(--display); padding-top: 8px; border-top: 1px solid var(--line); }
+.line-items { list-style: none; padding: 0; margin: 0 0 16px; }
+.line-items li { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; font-size: .95rem; }
+.form-group { border: 1px solid var(--line); background: var(--surface); border-radius: 10px; padding: 18px 20px; margin: 0 0 20px; min-width: 0; }
+.form-group legend { font: 600 1.1rem var(--display); padding: 0 6px; }
+.form-group label { display: flex; flex-direction: column; gap: 4px; margin-bottom: 14px; font-weight: 500; font-size: .95rem; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.hint { color: var(--muted); font-size: .875rem; margin: 0 0 12px; }
+.signed-in { display: flex; align-items: center; gap: 10px; margin: 0 0 18px; padding: 10px 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
+.signed-in img { width: 32px; height: 32px; border-radius: 50%; }
+.alert { padding: 10px 14px; background: var(--danger-bg); color: var(--danger); border-left: 4px solid var(--danger); border-radius: 4px; }
+.empty { color: var(--muted); padding: 40px 0; text-align: center; }
+.empty-state { max-width: 520px; margin: 40px auto; text-align: center; }
+.row-gap { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+
+/* Orders */
+.orders { max-width: 760px; }
+.order { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px 20px; margin-bottom: 16px; }
+.order-head { display: flex; justify-content: space-between; align-items: start; gap: 12px; border-bottom: 1px solid var(--line); margin-bottom: 10px; }
+.order-head h2 { margin-bottom: 2px; }
+.order-head p { margin: 0 0 10px; font-size: .9rem; }
+.badge { font: 600 .8rem var(--display); background: var(--ok-bg); color: var(--ink); padding: 3px 10px; border-radius: 999px; }
+.order-total { text-align: right; font: 700 1.1rem var(--display); margin: 0; }
+
+@media (max-width: 860px) {
+  .header-inner { flex-wrap: wrap; gap: 12px; }
+  .search { order: 3; flex-basis: 100%; }
+  .nav { margin-left: auto; gap: 14px; }
+  .account span { display: none; }
+  .catalog, .detail, .cart, .checkout { grid-template-columns: 1fr; }
+  .filters, .summary { position: static; }
+  .filters-body { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; padding: 16px 4px 4px; }
+  .cart-item { grid-template-columns: 56px 1fr auto; }
+  .cart-line { grid-column: 2; text-align: left; }
+}
+@media (max-width: 480px) { .logo { font-size: 1.35rem; } .two { grid-template-columns: 1fr; } }
+
+.nav .link-btn { color: var(--ink); text-decoration: none; font-weight: 500; }
+.nav .link-btn:hover { text-decoration: underline; }
+.auth { max-width: 400px; margin: 20px auto; background: var(--surface); padding: 28px; border: 1px solid var(--line); border-radius: 10px; }
+.auth label { display: flex; flex-direction: column; gap: 4px; margin-bottom: 14px; font-weight: 500; font-size: .95rem; }
+.auth .muted { margin: 16px 0 0; }
+.setup { max-width: 620px; margin: 40px auto; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 28px; }
+.setup code { background: var(--pad); padding: 2px 6px; border-radius: 4px; }
+
+.api-hint { font-size: .875rem; color: var(--muted); }
+.api-hint a, a.api-hint { color: var(--signal); }
+.order-foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.toast { position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 20px); transform: translateX(-50%); background: var(--ink); color: #fff; padding: 10px 16px; border-radius: 8px; z-index: 20; max-width: calc(100% - 40px); }
+.api-page { max-width: 880px; }
+.api-page code, .setup code { background: var(--pad); padding: 1px 6px; border-radius: 4px; font-size: .9em; }
+.code { background: var(--chip-tile); border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; font: .85rem/1.5 ui-monospace, Consolas, monospace; overflow-x: auto; white-space: pre; margin: 6px 0 12px; }
+.ep-group { margin-top: 28px; }
+.ep-list { list-style: none; padding: 0; margin: 0; border-top: 1px solid var(--line); }
+.ep { padding: 12px 0; border-bottom: 1px solid var(--line); }
+.ep-line { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.method { font: 600 .75rem ui-monospace, Consolas, monospace; padding: 2px 8px; border-radius: 4px; min-width: 58px; text-align: center; }
+.m-get { background: #e7f2ec; color: #2b6a4a; }
+.m-post { background: #e6eef8; color: #2d5a8c; }
+.m-put, .m-patch { background: #f8f0e0; color: #8a6116; }
+.m-delete { background: #f9e9e7; color: #a03a2e; }
+.ep-path { font: .95rem ui-monospace, Consolas, monospace; background: none; padding: 0; }
+.ep-who { margin-left: auto; font-size: .8rem; color: var(--muted); }
+.ep-desc { margin: 6px 0 0; color: var(--ink); }
+.setup { max-width: 620px; margin: 40px auto; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 28px; }
+</style>
+</head>
+<body>
+<header class="header">
+  <div class="header-inner">
+    <a href="#shop" class="logo" aria-label="Voltbay home"><span class="logo-mark" aria-hidden="true">⚡</span>Voltbay</a>
+    <form class="search" id="searchForm" role="search">
+      <input type="search" id="searchInput" placeholder="Search laptops, phones, headphones…" aria-label="Search products">
+      <button type="submit">Search</button>
+    </form>
+    <nav class="nav">
+      <a href="#orders">Orders</a>
+      <a href="#api">API</a>
+      <span class="account" id="account"></span>
+      <a href="#cart">Cart <span class="cart-count" id="cartCount">0</span></a>
+    </nav>
+  </div>
+</header>
+<main class="page" id="app"><p class="empty">Loading the store…</p></main>
+<p class="toast" id="toast" role="status" hidden></p>
+<footer class="footer">Payments on Voltbay are simulated — no real money moves.</footer>
+<script>
+// =====================================================================
+//  Voltbay store page. All data comes from the API in serve.ps1.
+// =====================================================================
+let PRODUCTS = [], byId = {}, CATEGORIES = [], BRANDS = [], MAX_PRICE = 0;
+const filters = { q: "", category: "", brands: new Set(), maxPrice: null, inStock: false, sort: "" };
+
+function setProducts(list) {
+  PRODUCTS = list;
+  byId = Object.fromEntries(list.map(p => [p.id, p]));
+  CATEGORIES = [...new Set(list.map(p => p.category))].sort();
+  BRANDS = [...new Set(list.map(p => p.brand))].sort();
+  const newMax = Math.max(50, Math.ceil(Math.max(0, ...list.map(p => p.price)) / 50) * 50);
+  if (filters.maxPrice === null || filters.maxPrice === MAX_PRICE) filters.maxPrice = newMax;
+  MAX_PRICE = newMax;
+}
+
+const app = document.getElementById("app");
+const money = n => Number(n).toLocaleString("en-US", { style: "currency", currency: "USD" });
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+// ---------- State ----------
+let me = null;                              // logged-in account from GET /api/me
+let serverCart = null;                      // GET /api/cart when logged in
+let guestCart = loadLocal("vb_cart", []);   // [{id, qty}] before logging in
+let myOrders = null;
+let apiIndex = null;
+let ready = false;
+let lastOrder = null;
+let addedNotice = "";
+let returnTo = "";
+let filtersOpen = false;
+const isWide = () => window.matchMedia("(min-width: 861px)").matches;
+
+function loadLocal(key, fallback) {
+  try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; } catch { return fallback; }
+}
+function saveLocal(key, value) {
+  try { localStorage.setItem(key, JSON.stringify(value)); } catch {}
+}
+
+async function api(path, { method = "GET", body } = {}) {
+  let res;
+  try {
+    res = await fetch("/api" + path, {
+      method,
+      headers: body ? { "Content-Type": "application/json" } : {},
+      body: body ? JSON.stringify(body) : undefined,
+    });
+  } catch {
+    throw new Error("Can’t reach the store server. On your PC, make sure the Voltbay window is open. Online, wait a minute and refresh.");
+  }
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) { const e = new Error(data.error || "Something went wrong. Try again."); e.status = res.status; throw e; }
+  return data;
+}
+
+let toastTimer;
+function toast(message) {
+  const el = document.getElementById("toast");
+  el.textContent = message;
+  el.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { el.hidden = true; }, 3500);
+}
+
+// ---------- Cart ----------
+function cartItems() {
+  if (me) return serverCart ? serverCart.items.map(i => ({ id: i.productId, qty: i.qty })) : [];
+  return guestCart.filter(i => byId[i.id]);
+}
+function cartTotals() {
+  if (me && serverCart) return serverCart;
+  const subtotal = Math.round(guestCart.filter(i => byId[i.id]).reduce((n, i) => n + byId[i.id].price * i.qty, 0) * 100) / 100;
+  const shipping = subtotal === 0 || subtotal >= 100 ? 0 : 9.99;
+  const tax = Math.round(subtotal * 0.08 * 100) / 100;
+  return { subtotal, shipping, tax, total: Math.round((subtotal + shipping + tax) * 100) / 100 };
+}
+function updateCartCount() {
+  document.getElementById("cartCount").textContent = cartItems().reduce((n, i) => n + i.qty, 0);
+}
+async function addToCart(id, qty = 1) {
+  const p = byId[id];
+  if (!p || p.stock === 0) return false;
+  const inCart = (cartItems().find(i => i.id === id) || {}).qty || 0;
+  qty = Math.min(qty, p.stock - inCart);
+  if (qty <= 0) { toast(`You already have all ${p.stock} of ${p.name} in your cart.`); return false; }
+  try {
+    if (me) {
+      serverCart = await api("/cart/items", { method: "POST", body: { productId: id, qty } });
+    } else {
+      const item = guestCart.find(i => i.id === id);
+      if (item) item.qty += qty; else guestCart.push({ id, qty });
+      saveLocal("vb_cart", guestCart);
+    }
+  } catch (ex) { toast(ex.message); return false; }
+  updateCartCount();
+  return true;
+}
+async function setQty(id, qty) {
+  const p = byId[id];
+  qty = Math.max(1, Math.min(qty || 1, p.stock));
+  try {
+    if (me) serverCart = await api(`/cart/items/${encodeURIComponent(id)}`, { method: "PUT", body: { qty } });
+    else { const item = guestCart.find(i => i.id === id); if (item) item.qty = qty; saveLocal("vb_cart", guestCart); }
+  } catch (ex) { toast(ex.message); }
+  updateCartCount();
+}
+async function removeFromCart(id) {
+  try {
+    if (me) serverCart = await api(`/cart/items/${encodeURIComponent(id)}`, { method: "DELETE" });
+    else { guestCart = guestCart.filter(i => i.id !== id); saveLocal("vb_cart", guestCart); }
+  } catch (ex) { toast(ex.message); }
+  updateCartCount();
+}
+
+// ---------- Small pieces ----------
+function stars(p) {
+  const full = Math.round(p.rating || 0);
+  return `<p class="stars" aria-label="Rated ${p.rating} out of 5"><span aria-hidden="true">${"★".repeat(full)}<span class="stars-off">${"★".repeat(5 - full)}</span></span><span class="stars-text">${Number(p.rating || 0).toFixed(1)} (${p.reviews || 0})</span></p>`;
+}
+function card(p) {
+  const soldOut = p.stock === 0;
+  return `<article class="card">
+    <a href="#product-${esc(p.id)}" class="board-tile" aria-label="${esc(p.name)}"><span class="chip-face" aria-hidden="true">${esc(p.emoji)}</span><span class="card-cat">${esc(p.category)}</span></a>
+    <div class="card-body">
+      <p class="card-brand">${esc(p.brand)}</p>
+      <h3 class="card-name"><a href="#product-${esc(p.id)}">${esc(p.name)}</a></h3>
+      ${stars(p)}
+      <div class="card-foot"><span class="price">${money(p.price)}</span>
+        <button class="btn btn-small" data-add="${esc(p.id)}" ${soldOut ? "disabled" : ""}>${soldOut ? "Sold out" : "Add to cart"}</button></div>
+    </div></article>`;
+}
+function summaryList(t) {
+  return `<dl><dt>Subtotal</dt><dd>${money(t.subtotal)}</dd>
+    <dt>Shipping</dt><dd>${t.shipping === 0 ? "Free" : money(t.shipping)}</dd>
+    <dt>Tax (8%)</dt><dd>${money(t.tax)}</dd>
+    <dt class="total">Total</dt><dd class="total">${money(t.total)}</dd></dl>`;
+}
+function needLogin(view) {
+  returnTo = view;
+  location.hash = "login";
+}
+
+// ---------- Views ----------
+function viewShop() {
+  const q = filters.q.toLowerCase();
+  let list = PRODUCTS.filter(p =>
+    (!q || [p.name, p.brand, p.category, p.description].join(" ").toLowerCase().includes(q)) &&
+    (!filters.category || p.category === filters.category) &&
+    (filters.brands.size === 0 || filters.brands.has(p.brand)) &&
+    p.price <= filters.maxPrice &&
+    (!filters.inStock || p.stock > 0));
+  const sorters = { "price-asc": (a, b) => a.price - b.price, "price-desc": (a, b) => b.price - a.price, rating: (a, b) => b.rating - a.rating, name: (a, b) => a.name.localeCompare(b.name) };
+  if (sorters[filters.sort]) list = [...list].sort(sorters[filters.sort]);
+
+  app.innerHTML = `
+  <section class="categories" aria-label="Categories">
+    <button class="chip" data-cat="" aria-pressed="${!filters.category}">Everything</button>
+    ${CATEGORIES.map(c => `<button class="chip" data-cat="${esc(c)}" aria-pressed="${filters.category === c}">${esc(c)}</button>`).join("")}
+  </section>
+  <div class="catalog">
+    <details class="filters" id="filtersBox" ${filtersOpen || isWide() ? "open" : ""}>
+      <summary>Filters</summary>
+      <div class="filters-body">
+      <fieldset><legend>Brand</legend>
+        ${BRANDS.map(b => `<label class="check"><input type="checkbox" data-brand="${esc(b)}" ${filters.brands.has(b) ? "checked" : ""}> ${esc(b)}</label>`).join("")}
+      </fieldset>
+      <fieldset><legend>Max price</legend>
+        <input type="range" id="priceRange" min="0" max="${MAX_PRICE}" step="50" value="${filters.maxPrice}" aria-label="Maximum price">
+        <p class="range-value" id="priceLabel">Up to ${money(filters.maxPrice)}</p>
+      </fieldset>
+      <fieldset><legend>Availability</legend>
+        <label class="check"><input type="checkbox" id="inStock" ${filters.inStock ? "checked" : ""}> In stock only</label>
+      </fieldset>
+      <button class="link-btn" data-action="clear-filters">Clear filters</button>
+      </div>
+    </details>
+    <section class="results">
+      <div class="results-bar">
+        <p>${list.length} ${list.length === 1 ? "product" : "products"}${filters.q ? ` for “${esc(filters.q)}”` : ""}</p>
+        <label class="sort">Sort by
+          <select id="sortSelect">
+            ${[["", "Featured"], ["price-asc", "Price: low to high"], ["price-desc", "Price: high to low"], ["rating", "Highest rated"], ["name", "Name"]]
+              .map(([v, l]) => `<option value="${v}" ${filters.sort === v ? "selected" : ""}>${l}</option>`).join("")}
+          </select></label>
+      </div>
+      ${list.length === 0 ? `<p class="empty">Nothing matches these filters. Try removing a brand or raising the max price.</p>` : ""}
+      <div class="grid">${list.map(card).join("")}</div>
+    </section>
+  </div>`;
+
+  document.getElementById("filtersBox").addEventListener("toggle", e => { if (!isWide()) filtersOpen = e.target.open; });
+  document.getElementById("priceRange").addEventListener("input", e => {
+    filters.maxPrice = Number(e.target.value);
+    document.getElementById("priceLabel").textContent = `Up to ${money(filters.maxPrice)}`;
+  });
+  document.getElementById("priceRange").addEventListener("change", () => render());
+  document.getElementById("inStock").addEventListener("change", e => { filters.inStock = e.target.checked; render(); });
+  document.getElementById("sortSelect").addEventListener("change", e => { filters.sort = e.target.value; render(); });
+}
+
+function viewProduct(id) {
+  const p = byId[id];
+  if (!p) { app.innerHTML = `<p class="empty">That product doesn’t exist. <a href="#shop">Back to the store</a></p>`; return; }
+  const soldOut = p.stock === 0;
+  app.innerHTML = `
+  <a href="#shop" class="back">Back to all products</a>
+  <div class="detail">
+    <div class="board-tile" aria-hidden="true"><span class="chip-face">${esc(p.emoji)}</span></div>
+    <div class="detail-info">
+      <p class="card-brand">${esc(p.brand)} · ${esc(p.category)}</p>
+      <h1>${esc(p.name)}</h1>
+      ${stars(p)}
+      <p class="detail-price">${money(p.price)}</p>
+      <p>${esc(p.description)}</p>
+      ${(p.specs || []).length ? `<h2>Specifications</h2><ul class="specs">${p.specs.map(s => `<li>${esc(s)}</li>`).join("")}</ul>` : ""}
+      <p class="stock ${soldOut ? "stock-out" : ""}">${soldOut ? "Out of stock" : p.stock <= 5 ? `Only ${p.stock} left` : "In stock"}</p>
+      ${soldOut ? "" : `<div class="buy-row">
+        <label class="qty">Quantity<input class="field" type="number" id="detailQty" min="1" max="${p.stock}" value="1"></label>
+        <button class="btn" data-add-detail="${esc(p.id)}">Add to cart</button></div>`}
+      ${addedNotice === id ? `<p class="notice" role="status">Added to cart. <a href="#cart">View cart</a></p>` : ""}
+      <p class="api-hint">API: <a href="/api/products/${encodeURIComponent(p.id)}" target="_blank" rel="noopener">GET /api/products/${esc(p.id)}</a></p>
+    </div>
+  </div>`;
+}
+
+function viewCart() {
+  const items = cartItems();
+  if (items.length === 0) {
+    app.innerHTML = `<div class="empty-state"><h1>Your cart is empty</h1><p>Browse the store and add something you like.</p><a href="#shop" class="btn">Browse products</a></div>`;
+    return;
+  }
+  const t = cartTotals();
+  app.innerHTML = `
+  <div class="cart">
+    <section><h1>Cart</h1>
+      <ul class="cart-list">${items.map(i => { const p = byId[i.id]; return `
+        <li class="cart-item">
+          <span class="cart-thumb" aria-hidden="true">${esc(p.emoji)}</span>
+          <div class="cart-item-info"><a href="#product-${esc(p.id)}">${esc(p.name)}</a><p class="muted">${money(p.price)} each</p></div>
+          <label class="qty"><span class="sr-only">Quantity for ${esc(p.name)}</span><input class="field" type="number" min="1" max="${p.stock}" value="${i.qty}" data-qty="${esc(p.id)}"></label>
+          <span class="cart-line">${money(p.price * i.qty)}</span>
+          <button class="link-btn" data-remove="${esc(p.id)}">Remove</button>
+        </li>`; }).join("")}
+      </ul>
+      ${me ? `<p class="api-hint">API: <a href="/api/cart" target="_blank" rel="noopener">GET /api/cart</a></p>` : `<p class="hint">Your cart is saved to your account when you log in.</p>`}
+    </section>
+    <aside class="summary"><h2>Summary</h2>
+      ${summaryList(t)}
+      ${t.shipping > 0 ? `<p class="muted">Add ${money(100 - t.subtotal)} more for free shipping.</p>` : ""}
+      <a href="#checkout" class="btn btn-wide">Go to checkout</a>
+    </aside>
+  </div>`;
+}
+
+function viewCheckout() {
+  if (lastOrder) {
+    app.innerHTML = `<div class="empty-state"><h1>Order placed</h1>
+      <p>Order <strong>${esc(lastOrder.id)}</strong> is paid. We charged ${money(lastOrder.total)} to the card ending in ${esc(lastOrder.payment.cardLast4)}.</p>
+      <div class="row-gap"><a href="#orders" class="btn">See your orders</a><a href="#shop" class="btn btn-ghost">Keep shopping</a></div>
+      <p class="api-hint">API: <a href="/api/orders/${encodeURIComponent(lastOrder.id)}" target="_blank" rel="noopener">GET /api/orders/${esc(lastOrder.id)}</a></p></div>`;
+    return;
+  }
+  if (!me) return needLogin("checkout");
+  const items = cartItems();
+  if (items.length === 0) { app.innerHTML = `<p class="empty">Your cart is empty. <a href="#shop">Browse products</a></p>`; return; }
+  const t = cartTotals();
+  app.innerHTML = `
+  <form class="checkout" id="checkoutForm" novalidate>
+    <section><h1>Checkout</h1>
+      <fieldset class="form-group"><legend>Shipping address</legend>
+        <label>Full name<input class="field" name="fullName" required autocomplete="name"></label>
+        <label>Street address<input class="field" name="address" required autocomplete="street-address"></label>
+        <div class="two">
+          <label>City<input class="field" name="city" required autocomplete="address-level2"></label>
+          <label>Postal code<input class="field" name="postalCode" required autocomplete="postal-code"></label>
+        </div>
+      </fieldset>
+      <fieldset class="form-group"><legend>Payment</legend>
+        <p class="hint">This is a test checkout. Use 4242 4242 4242 4242 to pay, or any card ending in 0000 to see a decline.</p>
+        <label>Card number<input class="field" name="cardNumber" inputmode="numeric" placeholder="4242 4242 4242 4242" required></label>
+        <div class="two">
+          <label>Expiry<input class="field" name="expiry" placeholder="MM/YY" required></label>
+          <label>CVC<input class="field" name="cvc" inputmode="numeric" placeholder="123" required></label>
+        </div>
+      </fieldset>
+      <p class="alert" id="checkoutError" role="alert" hidden></p>
+    </section>
+    <aside class="summary"><h2>Your order</h2>
+      <ul class="line-items">${items.map(i => `<li><span>${i.qty} × ${esc(byId[i.id].name)}</span><span>${money(byId[i.id].price * i.qty)}</span></li>`).join("")}</ul>
+      ${summaryList(t)}
+      <button class="btn btn-wide" id="payBtn">Pay ${money(t.total)}</button>
+    </aside>
+  </form>`;
+  const form = document.getElementById("checkoutForm");
+  form.fullName.value = me.name;
+  form.addEventListener("submit", placeOrder);
+}
+
+async function placeOrder(e) {
+  e.preventDefault();
+  const f = e.target;
+  const err = document.getElementById("checkoutError");
+  const show = msg => { err.textContent = msg; err.hidden = false; };
+  err.hidden = true;
+  const val = n => f[n].value.trim();
+  if (!val("fullName") || !val("address") || !val("city") || !val("postalCode")) return show("Fill in every shipping field.");
+  if (!/^\d{16}$/.test(val("cardNumber").replace(/[\s-]/g, ""))) return show("Card number must be 16 digits.");
+  if (!/^(0[1-9]|1[0-2])\/\d{2}$/.test(val("expiry"))) return show("Enter the expiry date as MM/YY, for example 08/29.");
+  if (!/^\d{3,4}$/.test(val("cvc"))) return show("CVC must be 3 or 4 digits.");
+
+  const btn = document.getElementById("payBtn");
+  btn.disabled = true; btn.textContent = "Placing order…";
+  try {
+    lastOrder = await api("/orders", {
+      method: "POST",
+      body: {
+        shipping: { fullName: val("fullName"), address: val("address"), city: val("city"), postalCode: val("postalCode") },
+        cardNumber: val("cardNumber"),
+      },
+    });
+    [serverCart] = await Promise.all([api("/cart"), api("/products").then(setProducts)]);
+    myOrders = null;
+    updateCartCount();
+    render();
+    window.scrollTo(0, 0);
+  } catch (ex) {
+    btn.disabled = false; btn.textContent = `Pay ${money(cartTotals().total)}`;
+    show(ex.message);
+  }
+}
+
+function viewOrders() {
+  if (!me) return needLogin("orders");
+  if (myOrders === null) {
+    app.innerHTML = `<p class="empty">Loading your orders…</p>`;
+    api("/orders")
+      .then(o => { myOrders = o; if (currentView() === "orders") render(); })
+      .catch(ex => { if (currentView() === "orders") app.innerHTML = `<p class="alert">${esc(ex.message)}</p>`; });
+    return;
+  }
+  if (myOrders.length === 0) {
+    app.innerHTML = `<div class="empty-state"><h1>No orders yet</h1><p>When you check out, your orders show up here.</p><a href="#shop" class="btn">Browse products</a></div>`;
+    return;
+  }
+  app.innerHTML = `<div class="orders"><h1>Your orders</h1>
+    <p class="api-hint">API: <a href="/api/orders" target="_blank" rel="noopener">GET /api/orders</a></p>
+    ${myOrders.map(o => `<article class="order">
+      <header class="order-head"><div><h2>${esc(o.id)}</h2>
+        <p class="muted">${new Date(o.createdAt).toLocaleString()} — card ending ${esc(o.payment.cardLast4)} — ships to ${esc(o.shippingAddress.city)}</p></div>
+        <span class="badge">${esc(o.status)}</span></header>
+      <ul class="line-items">${(o.items || []).map(i => `<li><span>${esc(i.emoji)} ${i.qty} × ${esc(i.name)} <span class="muted">(${money(i.unitPrice)} each)</span></span><span>${money(i.lineTotal)}</span></li>`).join("")}</ul>
+      <div class="order-foot">
+        <a href="/api/orders/${encodeURIComponent(o.id)}" target="_blank" rel="noopener" class="api-hint">View as JSON</a>
+        <p class="order-total">Total ${money(o.total)}</p>
+      </div></article>`).join("")}
+  </div>`;
+}
+
+function viewAuth(mode) {
+  if (me) { location.hash = returnTo || "shop"; return; }
+  const isLogin = mode === "login";
+  app.innerHTML = `
+  <form class="auth" id="authForm" novalidate>
+    <h1>${isLogin ? "Log in" : "Create an account"}</h1>
+    ${returnTo === "checkout" ? `<p class="hint">${isLogin ? "Log in" : "Create an account"} to finish checking out. Your cart is saved.</p>` : ""}
+    ${isLogin ? "" : `<label>Name<input class="field" name="name" required autocomplete="name"></label>`}
+    <label>Email<input class="field" type="email" name="email" required autocomplete="email"></label>
+    <label>Password<input class="field" type="password" name="password" required autocomplete="${isLogin ? "current-password" : "new-password"}">
+      ${isLogin ? "" : `<span class="hint">At least 6 characters</span>`}</label>
+    <p class="alert" id="authError" role="alert" hidden></p>
+    <button class="btn btn-wide">${isLogin ? "Log in" : "Create account"}</button>
+    <p class="muted">${isLogin ? `New to Voltbay? <a href="#register">Create an account</a>` : `Already have an account? <a href="#login">Log in</a>`}</p>
+  </form>`;
+  document.getElementById("authForm").addEventListener("submit", async e => {
+    e.preventDefault();
+    const f = e.target, err = document.getElementById("authError");
+    const btn = f.querySelector("button");
+    err.hidden = true; btn.disabled = true;
+    const body = { email: f.email.value.trim(), password: f.password.value };
+    if (!isLogin) body.name = f.name.value.trim();
+    try {
+      await api(isLogin ? "/auth/login" : "/auth/register", { method: "POST", body });
+      me = await api("/me");
+      for (const i of guestCart) {
+        try { await api("/cart/items", { method: "POST", body: { productId: i.id, qty: i.qty } }); } catch {}
+      }
+      guestCart = []; saveLocal("vb_cart", guestCart);
+      serverCart = await api("/cart");
+      myOrders = null;
+      updateCartCount();
+      renderAccount();
+      const next = returnTo || "shop"; returnTo = "";
+      location.hash = next;
+    } catch (ex) { err.textContent = ex.message; err.hidden = false; btn.disabled = false; }
+  });
+}
+
+function apiExample(path) {
+  const latestOrder = myOrders && myOrders[0] ? myOrders[0].id : "VB-1001";
+  return path.replace("{productId}", "p001").replace("{orderId}", latestOrder);
+}
+function viewApi() {
+  if (!apiIndex) {
+    app.innerHTML = `<p class="empty">Loading the API list…</p>`;
+    api("").then(d => { apiIndex = d; if (currentView() === "api") render(); })
+      .catch(ex => { if (currentView() === "api") app.innerHTML = `<p class="alert">${esc(ex.message)}</p>`; });
+    return;
+  }
+  const groupOf = p => p.startsWith("/api/admin") ? "Admin" : p.startsWith("/api/cart") ? "Cart"
+    : p.startsWith("/api/orders") ? "Orders" : (p.startsWith("/api/auth") || p === "/api/me") ? "Account" : "Products";
+  const groups = ["Products", "Account", "Cart", "Orders", "Admin"];
+  const who = { none: "Anyone", customer: "Logged in", admin: "Admin only" };
+  const row = ep => {
+    const ex = apiExample(ep.path);
+    const canOpen = ep.method === "GET" && !(ep.auth === "admin" && (!me || me.role !== "admin")) && !(ep.auth === "customer" && !me);
+    return `<li class="ep">
+      <div class="ep-line"><span class="method m-${ep.method.toLowerCase()}">${ep.method}</span>
+        ${canOpen ? `<a class="ep-path" href="${esc(ex)}" target="_blank" rel="noopener">${esc(ep.path)}</a>` : `<code class="ep-path">${esc(ep.path)}</code>`}
+        <span class="ep-who">${who[ep.auth] || esc(ep.auth)}</span></div>
+      <p class="ep-desc">${esc(ep.description)}</p>
+      ${ep.body ? `<pre class="code">${esc(ep.body)}</pre>` : ""}
+    </li>`;
+  };
+  const tokenBlock = me ? `
+    <p>For tools like Postman, or PowerShell, send your token in this header:</p>
+    <pre class="code">Authorization: Bearer ${esc(me.token)}</pre>
+    <p>PowerShell example (paste into a PowerShell window):</p>
+    <pre class="code">Invoke-RestMethod ${esc(location.origin)}/api/cart -Headers @{ Authorization = "Bearer ${esc(me.token)}" }</pre>` :
+    `<p><a href="#login">Log in</a> to open the cart and order APIs here and to see your token.</p>`;
+  app.innerHTML = `<div class="api-page">
+    <h1>Voltbay API</h1>
+    <p>Every part of the store is available as an API at <code>${esc(location.origin)}/api</code>. Click any link to see its data in a new tab. Links for your cart and orders work because you’re logged in here.</p>
+    ${me && me.role === "admin" ? `<p class="notice">You’re the store admin, so the admin APIs work for you too.</p>` : `<p class="hint">Admin APIs work only for the store admin, which is the first account created.</p>`}
+    ${tokenBlock}
+    ${groups.map(g => `<section class="ep-group"><h2>${g}</h2><ul class="ep-list">${apiIndex.endpoints.filter(ep => groupOf(ep.path) === g).map(row).join("")}</ul></section>`).join("")}
+  </div>`;
+}
+
+function viewNoServer(message) {
+  app.innerHTML = `<div class="setup">
+    <h1>Start the store first</h1>
+    <p>${esc(message)}</p>
+    <p>Double-click <code>start-voltbay.bat</code> in the Voltbay folder. The store then opens at <code>http://localhost:3000</code>.</p>
+  </div>`;
+}
+
+// ---------- Router ----------
+function currentView() { return (location.hash || "#shop").slice(1) || "shop"; }
+function render() {
+  if (!ready) return;
+  const v = currentView();
+  if (v.startsWith("product-")) viewProduct(v.slice(8));
+  else if (v === "cart") viewCart();
+  else if (v === "checkout") viewCheckout();
+  else if (v === "orders") viewOrders();
+  else if (v === "api") viewApi();
+  else if (v === "login" || v === "register") viewAuth(v);
+  else viewShop();
+}
+let lastView = currentView();
+window.addEventListener("hashchange", () => {
+  const v = currentView();
+  if (v !== "checkout") lastOrder = null;
+  if (v !== lastView) { addedNotice = ""; window.scrollTo(0, 0); }
+  if (v === "orders" && lastView !== "orders") myOrders = null;
+  lastView = v;
+  render();
+});
+
+// ---------- Header ----------
+function renderAccount() {
+  const el = document.getElementById("account");
+  el.textContent = "";
+  if (me) {
+    const span = document.createElement("span"); span.textContent = "Hi, " + me.name.split(" ")[0];
+    const btn = document.createElement("button"); btn.className = "link-btn"; btn.textContent = "Log out";
+    btn.addEventListener("click", logout);
+    el.append(span, btn);
+  } else {
+    const a = document.createElement("a"); a.href = "#login"; a.textContent = "Log in";
+    el.append(a);
+  }
+}
+async function logout() {
+  try { await api("/auth/logout", { method: "POST" }); } catch {}
+  me = null; serverCart = null; myOrders = null;
+  renderAccount(); updateCartCount();
+  if (["checkout", "orders"].includes(currentView())) location.hash = "shop"; else render();
+}
+
+// ---------- Events ----------
+app.addEventListener("click", async e => {
+  const t = e.target.closest("button, a");
+  if (!t) return;
+  if (t.dataset.add) {
+    t.disabled = true;
+    const ok = await addToCart(t.dataset.add);
+    const old = t.textContent;
+    if (ok) t.textContent = "Added ✓";
+    setTimeout(() => { t.textContent = old; t.disabled = false; }, ok ? 900 : 0);
+  } else if (t.dataset.addDetail) {
+    const q = Number(document.getElementById("detailQty").value) || 1;
+    if (await addToCart(t.dataset.addDetail, q)) { addedNotice = t.dataset.addDetail; render(); }
+  } else if (t.dataset.remove) { await removeFromCart(t.dataset.remove); render(); }
+  else if (t.dataset.cat !== undefined) { filters.category = t.dataset.cat; render(); }
+  else if (t.dataset.action === "clear-filters") {
+    Object.assign(filters, { category: "", maxPrice: MAX_PRICE, inStock: false, sort: "" }); filters.brands.clear(); render();
+  }
+});
+app.addEventListener("change", async e => {
+  const t = e.target;
+  if (t.dataset.brand) { t.checked ? filters.brands.add(t.dataset.brand) : filters.brands.delete(t.dataset.brand); render(); }
+  else if (t.dataset.qty) { await setQty(t.dataset.qty, Number(t.value)); render(); }
+});
+const searchInput = document.getElementById("searchInput");
+searchInput.addEventListener("input", () => {
+  filters.q = searchInput.value.trim();
+  if (currentView() !== "shop") location.hash = "shop"; else render();
+});
+document.getElementById("searchForm").addEventListener("submit", e => {
+  e.preventDefault(); filters.q = searchInput.value.trim();
+  if (currentView() !== "shop") location.hash = "shop"; else render();
+});
+
+// ---------- Start ----------
+(async function start() {
+  renderAccount();
+  if (location.protocol === "file:") {
+    return viewNoServer("You opened index.html directly. The store and its APIs need the Voltbay server running.");
+  }
+  try {
+    setProducts(await api("/products"));
+  } catch (ex) {
+    return viewNoServer(ex.message);
+  }
+  try {
+    me = await api("/me");
+    serverCart = await api("/cart");
+  } catch { me = null; serverCart = null; }
+  ready = true;
+  updateCartCount();
+  renderAccount();
+  render();
+})();
+
+</script>
+</body>
+</html>
